@@ -1,0 +1,7 @@
+*
+!.gitignore
+!README.md
+!dist/
+dist/*
+!dist/dev-suite-*.zip
+!dist/SHA256SUMS.txt
