@@ -22,6 +22,10 @@
 
 如果 AI 需要查找本包，优先查找文件名 **`开发包.cmd`**，不要要求用户记住 Python 命令或参数。
 
+## DSH 专用入口
+
+DSH 不要把通用菜单包当成安装工具箱，也不要套用 Claude、Codex、Pi 或 Hermes 的项目钩子。请直接阅读 [DSH 最小使用说明](docs/DSH-最小使用.md)，按当前任务选择模块；需要便携包时使用 [DSH 定向包 ZIP](dist/dev-suite-1.3-dsh-minimal-20261128-r2.zip)。包内的 `python .\devsuite.py inventory` 只读检查 DSH 用户技能目录，优先使用 `DSH_PROFILE_DIR\skills`，未设置时回退到 `%USERPROFILE%\.dsh\skills`，不会检查其他客户端或修改 DSH 配置。
+
 ## 包含内容
 
 | 内容 | 说明 |
@@ -46,5 +50,13 @@
 ```text
 SHA256: 28ec069f7d2e01b2e0f7c1e8a00f37f6100f0047fe20335ec1b3ef617a979f65
 ```
+
+DSH 定向包：`dev-suite-1.3-dsh-minimal-20261128-r2.zip`
+
+```text
+SHA256: e4ac7b2e588a7c66f22ca03640d27c3056ef7c51a82e2fbebacb3df0c64f6c10
+```
+
+校验值也见同目录的 `SHA256SUMS.txt`。
 
 包内完整说明在解压后的 `README.md` 和 `project/README.md`。本仓库是仓库引用版，不是所有远程技能的完整离线副本。
