@@ -1,0 +1,5 @@
+{
+  "PYTHON": "/usr/bin/python3",
+  "BRIDGE_HOME": "${SUITE_HOME}/bridge",
+  "SKILLS_HOME": "${SUITE_HOME}/skills"
+}

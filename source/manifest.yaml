@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "suite_name": "dev-suite-references",
+  "mcp_servers": {
+    "lantai": {
+      "type": "stdio",
+      "command": "${PYTHON}",
+      "args": [
+        "${SUITE_HOME}/bridge/lantai_mcp_bridge.py"
+      ]
+    }
+  },
+  "skills": [
+    {
+      "name": "senior-engineer-autopilot",
+      "source": "${SUITE_HOME}/skills/senior-engineer-autopilot"
+    },
+    {
+      "name": "systematic-debugging",
+      "source": "${SUITE_HOME}/skills/systematic-debugging"
+    },
+    {
+      "name": "plan",
+      "source": "${SUITE_HOME}/skills/plan"
+    },
+    {
+      "name": "github-auth",
+      "source": "${SUITE_HOME}/skills/github-auth"
+    },
+    {
+      "name": "github-pr-workflow",
+      "source": "${SUITE_HOME}/skills/github-pr-workflow"
+    },
+    {
+      "name": "github-repo-management",
+      "source": "${SUITE_HOME}/skills/github-repo-management"
+    }
+  ],
+  "bundle": {
+    "files": [
+      {
+        "source": "${SUITE_HOME}/repositories.json",
+        "destination": "repositories.json"
+      },
+      {
+        "source": "${SUITE_HOME}/devsuite.py",
+        "destination": "devsuite.py"
+      },
+      {
+        "source": "${SUITE_HOME}/client_adapters.py",
+        "destination": "client_adapters.py"
+      },
+      {
+        "source": "${SUITE_HOME}/dsh_observer.py",
+        "destination": "dsh_observer.py"
+      },
+      {
+        "source": "${SUITE_HOME}/runtime_support.py",
+        "destination": "runtime_support.py"
+      },
+      {
+        "source": "${SUITE_HOME}/devsuite.cmd",
+        "destination": "devsuite.cmd"
+      },
+      {
+        "source": "${SUITE_HOME}/开发包.cmd",
+        "destination": "开发包.cmd"
+      },
+      {
+        "source": "${SUITE_HOME}/开始.html",
+        "destination": "开始.html"
+      },
+      {
+        "source": "${SUITE_HOME}/docs/引用模式说明.md",
+        "destination": "docs/引用模式说明.md"
+      },
+      {
+        "source": "${SUITE_HOME}/docs/项目记忆图解.html",
+        "destination": "docs/项目记忆图解.html"
+      },
+      {
+        "source": "${SUITE_HOME}/docs/DSH-最小使用.md",
+        "destination": "docs/DSH-最小使用.md"
+      },
+      {
+        "source": "${SUITE_HOME}/project/project-memory.py",
+        "destination": "project/project-memory.py"
+      },
+      {
+        "source": "${SUITE_HOME}/project/project_adapters.py",
+        "destination": "project/project_adapters.py"
+      },
+      {
+        "source": "${SUITE_HOME}/project/project_documents.py",
+        "destination": "project/project_documents.py"
+      },
+      {
+        "source": "${SUITE_HOME}/project/README.md",
+        "destination": "project/README.md"
+      },
+      {
+        "source": "${SUITE_HOME}/bridge/lantai_mcp_bridge.py",
+        "destination": "bridge/lantai_mcp_bridge.py"
+      }
+    ],
+    "secrets": [
+      {
+        "source": "${SUITE_HOME}/bridge/lantai_remote.conf",
+        "destination": "bridge/lantai_remote.conf"
+      }
+    ]
+  }
+}

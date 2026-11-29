@@ -1,2 +1,3 @@
 28ec069f7d2e01b2e0f7c1e8a00f37f6100f0047fe20335ec1b3ef617a979f65  dev-suite-1.3-easy-menu-20261128.zip
 e4ac7b2e588a7c66f22ca03640d27c3056ef7c51a82e2fbebacb3df0c64f6c10  dev-suite-1.3-dsh-minimal-20261128-r2.zip
+d4f19829abb0da1647f962ace2f70e839b5addc2a106159a2ab2b741e9e31c20  dev-suite-dsh-local-adapted.zip
