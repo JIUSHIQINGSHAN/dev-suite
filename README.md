@@ -2,7 +2,7 @@
 
 ## 当前实施分支
 
-客户端适配与项目初始化的源码在 [source/README.md](source/README.md)，验收范围与实施记录见 [docs/implementation-plan.md](docs/implementation-plan.md)。开发入口为 `source/开发包.cmd`。DSH 适配后已执行 154 项隔离本地测试：153 项通过，1 项因宿主缺少文件符号链接权限跳过，无失败。现行 [DSH 本地适配包](dist/dev-suite-dsh-local-adapted.zip) 已异地解压验收，首轮本地验收包仅在本机保留，不随云端同步。真实客户端的信任、会话加载和 MCP 业务调用尚未验收。下面标明历史的菜单包、DSH 定向包及其版本校验值均为历史发布记录。
+客户端适配与项目初始化的源码在 [source/README.md](source/README.md)，验收范围与实施记录见 [docs/implementation-plan.md](docs/implementation-plan.md)。开发入口为 `source/开发包.cmd`。最近一次全量测试共 154 项：153 项通过，1 项因宿主缺少文件符号链接权限跳过，无失败。现行发布包 [dev-suite-20261201.zip](dist/dev-suite-20261201.zip) 改带各客户端通用的六项技能，已异地解压验收。首轮本地验收包仅在本机保留，不随云端同步。真实客户端的信任、会话加载和 MCP 业务调用尚未验收。此前的发布包带的是 Hermes 专用版技能，已从 `dist/` 撤下。
 
 这是大哥的开发便携包公开入口。**要让 AI 使用它，直接把本仓库链接发给 AI：**
 
@@ -12,8 +12,7 @@
 
 ## 下载与使用
 
-- [现行 DSH 本地适配包 ZIP](dist/dev-suite-dsh-local-adapted.zip)
-- [历史菜单包 ZIP](dist/dev-suite-1.3-easy-menu-20261128.zip)
+- [现行发布包 ZIP](dist/dev-suite-20261201.zip)
 - [SHA256 校验文件](dist/SHA256SUMS.txt)
 
 解压后，**双击包内的 `开发包.cmd`**。随后会出现中文菜单，按数字选择即可，不需要记英文命令：
@@ -31,7 +30,7 @@
 
 ## DSH 专用入口
 
-DSH 请阅读 [现行最小使用说明](source/docs/DSH-最小使用.md)，显式选择 `--client dsh --profile <配置目录>`，再按需要使用 `--dsh-preset <预设ID>` 观察预设。区分宿主层与预设层，保留本机已有组件；只盘点已知范围，不套用其他客户端钩子。原 [DSH 定向包 ZIP](dist/dev-suite-1.3-dsh-minimal-20261128-r2.zip) 是此次源码实施的历史基线。
+DSH 请阅读 [现行最小使用说明](source/docs/DSH-最小使用.md)，显式选择 `--client dsh --profile <配置目录>`，再按需要使用 `--dsh-preset <预设ID>` 观察预设。区分宿主层与预设层，保留本机已有组件；只盘点已知范围，不套用其他客户端钩子。原 DSH 定向包 `dev-suite-1.3-dsh-minimal-20261128-r2.zip` 是此次源码实施的历史基线，已撤下。
 
 ## 包含内容
 
@@ -52,16 +51,10 @@ DSH 请阅读 [现行最小使用说明](source/docs/DSH-最小使用.md)，显�
 
 ## 版本校验
 
-历史菜单包：`dev-suite-1.3-easy-menu-20261128.zip`
+现行发布包：`dev-suite-20261201.zip`
 
 ```text
-SHA256: 28ec069f7d2e01b2e0f7c1e8a00f37f6100f0047fe20335ec1b3ef617a979f65
-```
-
-DSH 定向包：`dev-suite-1.3-dsh-minimal-20261128-r2.zip`
-
-```text
-SHA256: e4ac7b2e588a7c66f22ca03640d27c3056ef7c51a82e2fbebacb3df0c64f6c10
+SHA256: 61434370a7b5f14cad2802c48069314ae80442a3b59243652a7a0ea3191c44fa
 ```
 
 校验值也见同目录的 `SHA256SUMS.txt`。

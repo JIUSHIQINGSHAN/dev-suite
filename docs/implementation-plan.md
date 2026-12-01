@@ -92,3 +92,17 @@ MCP 声明指纹不包含动态表达式原文，不能用于证明表达式文�
 ### 云端同步范围
 
 用户在本地验收后另行授权同步 GitHub。云端使用基于原 `main` 的干净最终提交，只携带最终源码与 `dev-suite-dsh-local-adapted.zip`；本地过程提交和首轮 `dev-suite-client-adapters-local.zip` 不随同步上传。首轮包及其历史校验值继续在本地文件与上述本地验收记录中保留，公共校验文件只列云端交付包。该同步不改写原有远端历史，不改真实 DSH 配置，不创建额外服务或运行 DSH。
+
+## 通用技能重打包（2026-12-01）
+
+范围：用各客户端通用的六项技能重新生成发布包，替换 `dist/` 里的旧包。源码只有技能变了（提交 `6c93d45`），程序和其他资源未改。
+
+- 构建来源：提交 `6c93d45` 的干净导出，导出时关闭 `core.autocrlf`，避免 Windows 工作区把换行改成 CRLF。包内 `.cmd` 为 CRLF，其余文件为 LF，与仓库内容逐字节一致。
+- 新包 `dist/dev-suite-20261201.zip`：168569 字节，34 个文件，28 项复制资源索引，6 项辅助技能；索引版本号仍为 1.2.0。
+- SHA256：`61434370a7b5f14cad2802c48069314ae80442a3b59243652a7a0ea3191c44fa`，已列入 `dist/SHA256SUMS.txt`。
+- 与 `dev-suite-dsh-local-adapted.zip` 相比文件路径不变。忽略换行后，只有 8 个技能文件和 `bundle-index.json` 不同。另有 8 个文件只差换行：`devsuite.cmd` 由 LF 改为 CRLF；`开始.html`、`repositories.json`、`docs/项目记忆图解.html` 和 4 个技能参考文件由 CRLF 改为 LF。
+- 内容核对：压缩校验通过，索引哈希全部一致；包内没有 Hermes 专用指令、私人模型通道段落、本机工作区路径、凭据样式文本或私密文件。同一检查能在旧包里查出这些内容，说明检查有效。文档中的 `D:\Projects\demo` 等是标明的示例目录。
+- 用 Windows 资源管理器的解压引擎异地解压，运行 `about`、候选盘点、`sync-suite.py --version` 和重打包预览，并对 `gh-env.sh` 做 bash 语法检查；解压目录前后快照一致。
+- 全量测试：`python -B -m unittest discover -s tests`，154 项，153 项通过、1 项因宿主缺少文件符号链接权限跳过，0 失败。
+- 旧包 `dev-suite-1.2-references-20261121.zip`、`dev-suite-1.3-easy-menu-20261128.zip`、`dev-suite-1.3-dsh-minimal-20261128-r2.zip` 和 `dev-suite-dsh-local-adapted.zip` 从 `dist/` 移除，`SHA256SUMS.txt` 只列新包；旧包仍在 Git 历史中。上文各节记录的旧包校验值保留为历史记录。
+- 未改真实客户端配置，未启动客户端、MCP 或模型。
