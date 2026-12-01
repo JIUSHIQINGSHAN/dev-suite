@@ -1,5 +1,7 @@
 # 客户端适配与项目初始化：实施基线
 
+> 2026-12-01 起，项目初始化已拆到 [project-init](https://github.com/JIUSHIQINGSHAN/project-init)，见文末「拆分项目初始化」一节。下文提到的 `project/project-memory.py`、`source/project/README.md`、`docs/项目记忆图解.html` 和项目测试是拆分前的历史记录，现在都在 project-init。
+
 设计依据：Mirasim 文档 `4b2e1d5aac`，修订 4。用户已明确授权本地实现和必要验证；不在本轮安装到真实客户端，不发布或推送。
 
 ## 源码归属
@@ -106,3 +108,19 @@ MCP 声明指纹不包含动态表达式原文，不能用于证明表达式文�
 - 全量测试：`python -B -m unittest discover -s tests`，154 项，153 项通过、1 项因宿主缺少文件符号链接权限跳过，0 失败。
 - 旧包 `dev-suite-1.2-references-20261121.zip`、`dev-suite-1.3-easy-menu-20261128.zip`、`dev-suite-1.3-dsh-minimal-20261128-r2.zip` 和 `dev-suite-dsh-local-adapted.zip` 从 `dist/` 移除，`SHA256SUMS.txt` 只列新包；旧包仍在 Git 历史中。上文各节记录的旧包校验值保留为历史记录。
 - 未改真实客户端配置，未启动客户端、MCP 或模型。
+
+## 拆分项目初始化（2026-12-01）
+
+范围：经大哥同意，把项目初始化拆到新的公开仓库 [project-init](https://github.com/JIUSHIQINGSHAN/project-init)。本仓库保留客户端部分：组件盘点、六项技能、DSH 观察、兰台桥和发布包。真实客户端配置、已安装技能的链接和内容、项目里的 `WORK.md` 都没有改；本仓库旧历史不改写。
+
+- 移出本仓库：`source/project/` 下 4 个文件、`source/docs/项目记忆图解.html`、2 个项目测试文件，以及总入口测试里 7 项项目命令测试和交付测试里 1 项稳定钩子测试。菜单只剩「1. 快速检查哪些模块已经存在」「2. 选择并补齐技能」「0. 退出」，并给出 project-init 的链接。源码拆分提交为 `9113aba`。
+- project-init 首个提交 `97caeae` 注明拆自本仓库 `b3d31a4`，从那里开始新的历史。项目记录目录 `.git/agent-suite-project/` 的名称和格式不变，拆分前写下的记录照常可读。
+- 两边的联系：project-init 逐字复制了 `client_adapters.py` 里的客户端配置路径规则（存为 `source/client_paths.py`），`runtime_support.py` 也各带一份，只有允许复制的文件范围不同。两边都加了互指注释。两个仓库的测试看不到对方的副本，改一边要同步改另一边。
+- 测试：本仓库 114 项，113 项通过、1 项因宿主缺少文件符号链接权限跳过，0 失败；project-init 44 项全部通过。合计 158 项，比拆分前多 4 项：project-init 自带一份命令行帮助测试、新增 `项目初始化.cmd` 启动测试、新增公开文件的本机路径扫描；本仓库新增技能菜单「取消后输入结束」测试，原来同类的测试走项目菜单，随项目功能搬走了。
+- 新包 `dist/dev-suite-20261201-r2.zip`：122727 字节，29 个文件，23 项复制资源索引，6 项辅助技能；索引版本号仍为 1.2.0。构建来源是提交 `9113aba` 的干净导出（关闭 `core.autocrlf`），包内 `.cmd` 为 CRLF，其余为 LF。
+- SHA256：`84275c61ffd50fc442f367746f2e385a4ab06e69626718b7ac07e191054eadb6`，已列入 `dist/SHA256SUMS.txt`。
+- 与 `dev-suite-20261201.zip` 相比移除 5 个文件：`project/` 下 4 个和 `docs/项目记忆图解.html`，没有新增路径。保留的文件里有 9 个按拆分改过：`README.md`、`bundle-index.json`、`client_adapters.py`、`devsuite.py`、`manifest.yaml`、`runtime_support.py`、`开始.html` 和 `docs/` 下两份说明。
+- 内容核对：索引哈希全部一致；包内没有项目功能文件、本机工作区路径、凭据样式文本或私密文件。用 Windows 资源管理器的解压引擎异地解压，运行 `about`、盘点、`sync-suite.py --version`、重打包预览、技能安装预览、菜单「0」和 `开发包.cmd`；解压目录和隔离目录前后快照一致。
+- project-init 推送后，从 GitHub 的 Download ZIP 实际下载核对：15 个文件的内容与提交一致，中文文件名完好；`项目初始化.cmd` 按 `.gitattributes` 转成 CRLF，其余为 LF。用资源管理器解压后只读运行 `status`、`context`、菜单「0」和 `项目初始化.cmd`，前后快照一致。
+- `dev-suite-20261201.zip` 从 `dist/` 移除，`SHA256SUMS.txt` 只列新包；旧包仍在 Git 历史中。如需撤回拆分，用 revert 提交，不强推。
+- 未验证：真实客户端的信任、会话加载和 MCP 业务调用。已知缺口：project-init 不会拦下放在它自己文件夹里（`source/` 之外）的 Python 虚拟环境，README 已提示把解释器和运行目录放在文件夹外。
