@@ -68,14 +68,6 @@ class EntrypointTests(unittest.TestCase):
         self.env["PATH"] = ""
         return profile
 
-    def test_menu_prepare_declined_leaves_project_and_profiles_unchanged(self):
-        before = self.snapshot()
-        result = self.run_cli(input_text=f"3\n{self.project}\nn\n\n")
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(self.snapshot(), before)
-        self.assertIn('"status": "preview"', result.stdout)
-        self.assertIn("取消", result.stdout)
-
     def test_skills_requires_explicit_selection_and_profile_without_writes(self):
         before = self.snapshot()
         result = self.run_cli("skills", "--target", "claude", "--apply")
@@ -87,9 +79,7 @@ class EntrypointTests(unittest.TestCase):
         before = self.snapshot()
         for action, required in (
             ("inventory", ("--client", "--profile", "--skill", "--mcp")),
-            ("prepare", ("--review", "--plan-id")),
-            ("enroll", ("--profile", "--runtime-dir", "--portable-reference", "--plan-id")),
-            ("disable", ("--client", "--profile", "--plan-id")),
+            ("skills", ("--target", "--skill", "--profile", "--runtime-dir", "--portable-reference", "--plan-id")),
         ):
             with self.subTest(action=action):
                 result = self.run_cli(action, "--help")
@@ -169,21 +159,11 @@ class EntrypointTests(unittest.TestCase):
                     self.assertNotIn("Traceback", result.stderr)
                 self.assertEqual(self.snapshot(), before)
 
-    def test_menu_enroll_declined_uses_explicit_profile_and_changes_nothing(self):
-        before = self.snapshot()
-        profile = self.home / "claude"
-        runtime = self.root / "runtime"
-        result = self.run_cli(input_text=f"4\n{self.project}\n1\n{profile}\n{runtime}\nn\n\n")
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn('"status": "preview"', result.stdout)
-        self.assertIn("取消", result.stdout)
-        self.assertEqual(self.snapshot(), before)
-
     def test_menu_skills_declined_only_previews_selected_components(self):
         before = self.snapshot()
         profile = self.home / "claude"
         runtime = self.root / "runtime"
-        result = self.run_cli(input_text=f"5\n1\n{profile}\nplan\n{runtime}\nn\n\n")
+        result = self.run_cli(input_text=f"2\n1\n{profile}\nplan\n{runtime}\nn\n\n")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("取消", result.stdout)
         self.assertEqual(self.snapshot(), before)
@@ -200,7 +180,7 @@ class EntrypointTests(unittest.TestCase):
     def test_menu_inventory_checks_only_the_explicit_project(self):
         before = self.snapshot()
         profile = self.home / "claude"
-        result = self.run_cli(input_text=f"6\n1\n{profile}\n{self.home}\n")
+        result = self.run_cli(input_text=f"1\n1\n{profile}\n{self.home}\n")
         self.assertEqual(result.returncode, 0, result.stderr)
         report, _ = json.JSONDecoder().raw_decode(result.stdout[result.stdout.index("{"):])
         self.assertEqual(report["target"]["project"], str(self.home.resolve()))
@@ -211,7 +191,7 @@ class EntrypointTests(unittest.TestCase):
     def test_menu_inventory_blank_project_does_not_use_current_directory(self):
         before = self.snapshot()
         profile = self.home / "claude"
-        result = self.run_cli(input_text=f"6\n1\n{profile}\n\n")
+        result = self.run_cli(input_text=f"1\n1\n{profile}\n\n")
         self.assertEqual(result.returncode, 0, result.stderr)
         report, _ = json.JSONDecoder().raw_decode(result.stdout[result.stdout.index("{"):])
         self.assertEqual(report["target"]["profile"], str(profile.resolve()))
@@ -222,7 +202,7 @@ class EntrypointTests(unittest.TestCase):
         before = self.snapshot()
         for selection in ("1", "2", "3", "4", "6", "7"):
             with self.subTest(client_selection=selection):
-                result = self.run_cli(input_text=f"6\n{selection}\n\n")
+                result = self.run_cli(input_text=f"1\n{selection}\n\n")
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertIn("已取消", result.stdout)
                 self.assertNotIn("{", result.stdout)
@@ -234,7 +214,7 @@ class EntrypointTests(unittest.TestCase):
         profile.mkdir(parents=True)
         (profile / "package.json").write_text('{"dsh":{"profile":{"bundles":[]}}}', encoding="utf-8")
         before = self.snapshot()
-        result = self.run_cli(input_text="6\n5\n\n")
+        result = self.run_cli(input_text="1\n5\n\n")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn('"status": "target_unconfirmed"', result.stdout)
         report, _ = json.JSONDecoder().raw_decode(result.stdout[result.stdout.index("{"):])
@@ -251,7 +231,7 @@ class EntrypointTests(unittest.TestCase):
     def test_menu_dsh_inventory_selects_preset_then_optional_project(self):
         profile = self.dsh_preset_profile()
         before = self.snapshot()
-        result = self.run_cli(input_text=f"6\n5\n{profile}\nstandard\n{self.project}\n")
+        result = self.run_cli(input_text=f"1\n5\n{profile}\nstandard\n{self.project}\n")
         self.assertEqual(result.returncode, 0, result.stderr)
         report, _ = json.JSONDecoder().raw_decode(result.stdout[result.stdout.index("{"):])
         self.assertEqual(report["dsh"]["selected_preset"], "standard")
@@ -264,7 +244,7 @@ class EntrypointTests(unittest.TestCase):
     def test_menu_dsh_blank_preset_keeps_host_view_and_lists_candidates(self):
         profile = self.dsh_preset_profile()
         before = self.snapshot()
-        result = self.run_cli(input_text=f"6\n5\n{profile}\n\n\n")
+        result = self.run_cli(input_text=f"1\n5\n{profile}\n\n\n")
         self.assertEqual(result.returncode, 0, result.stderr)
         report, _ = json.JSONDecoder().raw_decode(result.stdout[result.stdout.index("{"):])
         self.assertIsNone(report["dsh"]["selected_preset"])
@@ -292,49 +272,13 @@ class EntrypointTests(unittest.TestCase):
         self.assertTrue(skill.resolve().is_relative_to(self.root / "runtime"))
         self.assertFalse((profile / ".claude.json").exists())
 
-    def test_menu_prepare_confirmed_applies_the_displayed_plan(self):
-        result = self.run_cli(input_text=f"3\n{self.project}\ny\n\n")
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn('"status": "preview"', result.stdout)
-        self.assertIn('"status": "prepared"', result.stdout)
-        self.assertTrue((self.project / "docs/project/OVERVIEW.md").is_file())
-        self.assertFalse((self.project / ".claude").exists())
-
-    def test_failed_project_preview_never_requests_confirmation(self):
-        initialized = subprocess.run(
-            ["git", "init", "--bare", "--quiet", "--template=", str(self.home)],
-            env=self.env, capture_output=True, timeout=10,
-        )
-        self.assertEqual(initialized.returncode, 0, initialized.stderr)
-        before = self.snapshot()
-        result = self.run_cli(input_text=f"3\n{self.home}\n\n")
-        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
-        self.assertNotIn("确认写入以上范围", result.stdout)
-        self.assertEqual(self.snapshot(), before)
-
-    def test_menu_disable_declined_then_confirmed_only_changes_selected_enrollment(self):
-        profiles = {name: self.home / name for name in ("claude", "codex")}
-        for client, profile in profiles.items():
-            args = ("enroll", "--project", self.project, "--client", client,
-                    "--profile", profile, "--runtime-dir", self.root / "runtime")
-            preview = self.run_cli(*args)
-            self.assertEqual(preview.returncode, 0, preview.stderr)
-            applied = self.run_cli(*args, "--apply", "--plan-id", json.loads(preview.stdout)["plan_id"])
-            self.assertEqual(applied.returncode, 0, applied.stderr)
-        before = self.snapshot()
-        result = self.run_cli(input_text=f"7\n{self.project}\n2\n{profiles['codex']}\nn\n\n")
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(self.snapshot(), before)
-        result = self.run_cli(input_text=f"7\n{self.project}\n2\n{profiles['codex']}\ny\n\n")
-        self.assertEqual(result.returncode, 0, result.stderr)
-        status = self.run_cli("status", "--project", self.project)
-        self.assertEqual(status.returncode, 0, status.stderr)
-        self.assertEqual(json.loads(status.stdout)["clients"], ["claude"])
-
     def test_menu_cancel_followed_by_end_of_input_exits_cleanly(self):
         before = self.snapshot()
-        result = self.run_cli(input_text=f"3\n{self.project}\nn\n")
+        profile = self.home / "claude"
+        runtime = self.root / "runtime"
+        result = self.run_cli(input_text=f"2\n1\n{profile}\nplan\n{runtime}\nn\n")
         self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("取消", result.stdout)
         self.assertEqual(self.snapshot(), before)
         self.assertNotIn("Traceback", result.stderr)
 
@@ -351,13 +295,6 @@ class EntrypointTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("开发便携包", result.stdout)
         self.assertNotIn("操作没有完成", result.stdout + result.stderr)
-        self.assertEqual(self.snapshot(), before)
-
-    def test_empty_tasks_are_read_only_and_do_not_resume_anything(self):
-        before = self.snapshot()
-        result = self.run_cli("tasks", "--project", self.project)
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(json.loads(result.stdout)["tasks"], [])
         self.assertEqual(self.snapshot(), before)
 
 

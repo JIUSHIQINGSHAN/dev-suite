@@ -75,28 +75,8 @@
         "destination": "docs/引用模式说明.md"
       },
       {
-        "source": "${SUITE_HOME}/docs/项目记忆图解.html",
-        "destination": "docs/项目记忆图解.html"
-      },
-      {
         "source": "${SUITE_HOME}/docs/DSH-最小使用.md",
         "destination": "docs/DSH-最小使用.md"
-      },
-      {
-        "source": "${SUITE_HOME}/project/project-memory.py",
-        "destination": "project/project-memory.py"
-      },
-      {
-        "source": "${SUITE_HOME}/project/project_adapters.py",
-        "destination": "project/project_adapters.py"
-      },
-      {
-        "source": "${SUITE_HOME}/project/project_documents.py",
-        "destination": "project/project_documents.py"
-      },
-      {
-        "source": "${SUITE_HOME}/project/README.md",
-        "destination": "project/README.md"
       },
       {
         "source": "${SUITE_HOME}/bridge/lantai_mcp_bridge.py",

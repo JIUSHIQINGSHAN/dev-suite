@@ -11,7 +11,9 @@ import stat
 import tempfile
 
 SKIP = {".git", "__pycache__", "node_modules", ".venv", ".pytest_cache"}
-ALLOWED_DIRS = {"project", "skills", "bridge", "docs"}
+# project-init (https://github.com/JIUSHIQINGSHAN/project-init) keeps a copy of this module in
+# source/runtime_support.py. Only the file-set rules differ; apply other fixes to both repositories.
+ALLOWED_DIRS = {"skills", "bridge", "docs"}
 ALLOWED_TOP = {"manifest.yaml", "requirements.txt", "README.md", "repositories.json",
                "values.server.example.json", "devsuite.cmd", "开发包.cmd", "开始.html"}
 RECEIPT = ".suite-runtime.json"

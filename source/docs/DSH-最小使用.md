@@ -13,7 +13,7 @@ python .\devsuite.py inventory --client dsh --profile $profile --dsh-preset stan
 
 第一条命令只列候选，不擅选 `desktop`。第二条明确选择桌面配置，返回宿主范围和预设候选；第三条再显式观察 `standard` 预设。这些只是示例，须换成本次要检查的配置、预设 ID 和项目。DSH 主目录默认是 `~/.dsh`，也可由 `DSH_HOME` 指定；具体配置位于其 `profiles/<name>`。主目录和具体配置不是一回事，`DSH_PROFILE_DIR` 不是本版采用的官方入口。
 
-菜单第 6 项支持 DSH 配置候选；选定具体配置后可填写预设 ID 和项目目录，两项均可留空。盘点不会运行 `dsh`、配置转储、插件、技能或 MCP，也不读取凭据文件。选择某个配置或预设不能证明当前会话正在使用它。
+菜单第 1 项支持 DSH 配置候选；选定具体配置后可填写预设 ID 和项目目录，两项均可留空。盘点不会运行 `dsh`、配置转储、插件、技能或 MCP，也不读取凭据文件。选择某个配置或预设不能证明当前会话正在使用它。
 
 桌面组合包可以禁用宿主层的文件系统技能和项目规则读取，再在每个智能体预设中声明这些能力。只看宿主层会漏掉预设里的能力；所以未指定 `--dsh-preset` 时不擅选预设，也不把宿主层禁用解释成整个桌面不可用。明确选择后，先完成宿主补丁组合，再追加该预设的独立观察视图。重复、禁用、缺失或动态声明的预设会保留未知。
 
@@ -43,18 +43,20 @@ MCP 声明指纹用于比较惰性解析后的配置；动态表达式会统一�
 
 ## 再看项目已有资料
 
+项目资料的查看和准备已移到 [project-init](https://github.com/JIUSHIQINGSHAN/project-init)。在 project-init 文件夹里运行：
+
 ```powershell
-python .\devsuite.py status --project 'D:\Projects\demo'
-python .\devsuite.py context --project 'D:\Projects\demo'
+python .\source\projectinit.py status --project 'D:\Projects\demo'
+python .\source\projectinit.py context --project 'D:\Projects\demo'
 ```
 
 按实际返回的阅读入口依次了解目标、开发约定、任务、规则和工作记忆，不假定都在 `docs/project/`。子目录须先读上层继承规则，包括两个 `.local.md` 入口。历史笔记是资料，暂停或完成的任务不自动恢复。
 
-本包不自动新建第二套 DSH 规则、不登记额外自动启动钩子。已有规则可以指向项目资料，但是否确实进入当前会话仍须由 DSH 的宿主证据验证。
+本包和 project-init 都不自动新建第二套 DSH 规则、不登记额外自动启动钩子。已有规则可以指向项目资料，但是否确实进入当前会话仍须由 DSH 的宿主证据验证。
 
-需要准备资料时，可单独预览 `prepare`，由助手先查代码和文档，再给出有来源的阅读映射或候选补丁，详见 `../project/README.md`。用户确认具体预览后才带 `--apply --plan-id` 写入。安装 Skills 或打开项目不会隐式创建资料。
+需要准备资料时，用 project-init 单独预览 `prepare`，由助手先查代码和文档，再给出有来源的阅读映射或候选补丁，格式见 project-init 的 README。用户确认具体预览后才带 `--apply --plan-id` 写入。安装 Skills 或打开项目不会隐式创建资料。
 
-非 Git 项目只读已有说明，不为使用本包擅自 `git init`。自定义资料、未覆盖路径或规则冲突未查清前，不新建同义骨架。
+非 Git 项目只读已有说明，不为此擅自 `git init`。自定义资料、未覆盖路径或规则冲突未查清前，不新建同义骨架。
 
 ## 按任务读技能
 

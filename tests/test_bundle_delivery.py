@@ -26,8 +26,7 @@ GENERATED = {
 PORTABLE_METADATA = {"manifest.yaml", "values.server.example.json", "bundle-index.json"}
 REQUIRED = GENERATED | {
     "devsuite.py", "client_adapters.py", "dsh_observer.py", "runtime_support.py",
-    "project/project-memory.py", "project/project_adapters.py",
-    "project/project_documents.py", "bridge/lantai_mcp_bridge.py",
+    "bridge/lantai_mcp_bridge.py",
 }
 
 
@@ -204,42 +203,6 @@ class BundleDeliveryTests(unittest.TestCase):
             {name: data for name, data in second.items() if name not in PORTABLE_METADATA},
             {name: data for name, data in first.items() if name not in PORTABLE_METADATA},
         )
-
-    def test_stable_hook_from_extracted_delivery_survives_removing_the_extracted_source(self):
-        self.assertIsNotNone(GIT, "Git is required for the isolated delivery lifecycle check")
-        extracted = self.extract(self.bundle())
-        project = self.base / "project"
-        project.mkdir()
-        initialized = subprocess.run(
-            [GIT, "init", "--quiet", "--template=", str(project)], env=self.env,
-            capture_output=True, text=True, encoding="utf-8", timeout=15,
-        )
-        self.assertEqual(initialized.returncode, 0, initialized.stderr)
-        entry = extracted / "devsuite.py"
-        preview = json.loads(self.run_cli(entry, "prepare", "--project", project))
-        self.run_cli(entry, "prepare", "--project", project, "--apply", "--plan-id", preview["plan_id"])
-        status = json.loads(self.run_cli(entry, "status", "--project", project))
-        Path(status["work_memory"]).write_bytes(b"# Paused delivery task\n\nDELIVERED_STABLE_CONTEXT\n")
-        args = (
-            "enroll", "--project", project, "--client", "claude", "--profile", self.profile,
-            "--runtime-dir", self.base / "stable",
-        )
-        preview = json.loads(self.run_cli(entry, *args))
-        self.run_cli(entry, *args, "--apply", "--plan-id", preview["plan_id"])
-        config = json.loads((project / ".claude/settings.local.json").read_text(encoding="utf-8"))
-        handler = config["hooks"]["SessionStart"][0]["hooks"][0]
-        extracted.rename(extracted.with_name("source-removed"))
-        self.assertFalse(extracted.exists())
-        before = self.snapshot()
-        result = subprocess.run(
-            [handler["command"], *handler["args"]], cwd=project, env=self.env,
-            input=json.dumps({"hook_event_name": "SessionStart", "cwd": str(project)}),
-            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30,
-        )
-        self.assertEqual(result.returncode, 0, result.stderr or result.stdout)
-        context = json.loads(result.stdout)["hookSpecificOutput"]["additionalContext"]
-        self.assertIn("DELIVERED_STABLE_CONTEXT", context)
-        self.assertEqual(self.snapshot(), before)
 
 
 if __name__ == "__main__":

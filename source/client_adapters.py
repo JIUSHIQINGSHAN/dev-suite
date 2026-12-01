@@ -21,6 +21,9 @@ MAX_FILE = 512 * 1024
 SKIP = {".git", "__pycache__", "node_modules", ".venv", ".pytest_cache"}
 
 
+# project-init (https://github.com/JIUSHIQINGSHAN/project-init) has a verbatim copy of
+# Adapter, ADAPTERS, default_profile, profile_paths and instance_id in source/client_paths.py.
+# Neither repository's tests can see the other copy: change both together.
 @dataclass(frozen=True)
 class Adapter:
     config_name: str | None

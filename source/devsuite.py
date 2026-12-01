@@ -9,12 +9,12 @@ import subprocess
 import sys
 
 HERE = Path(__file__).resolve().parent
-PROJECT_TOOL = HERE / "project" / "project-memory.py"
 SYNC_TOOL = HERE / "sync-suite.py"
 INVENTORY_TOOL = HERE / "client_adapters.py"
 CLIENTS = ("claude", "codex", "pi", "hermes")
 ALL_CLIENTS = (*CLIENTS, "dsh", "workbuddy", "zcode")
 DEFAULT_LINK_MODE = "junction" if sys.platform == "win32" else "symlink"
+PROJECT_SIDE = "https://github.com/JIUSHIQINGSHAN/project-init"
 
 
 def project_path(value: str | None) -> str:
@@ -73,14 +73,6 @@ def lifecycle_args(args) -> list[str]:
 def parser() -> argparse.ArgumentParser:
     cli = argparse.ArgumentParser(prog="devsuite", description="开发便携包总入口。")
     commands = cli.add_subparsers(dest="action")
-    for name in ("status", "context", "prepare", "tasks", "evidence"):
-        command = commands.add_parser(name, help={"status": "查看项目状态", "context": "输出项目摘要", "prepare": "补齐项目文件",
-                                                  "tasks": "只读列出任务，不自动接续", "evidence": "只读查看验证历史及适用条件"}[name])
-        command.add_argument("--project", help="项目目录；省略时使用当前目录")
-        if name == "prepare":
-            command.add_argument("--apply", action="store_true", help="确认后写入")
-            command.add_argument("--review", help="有来源的资料映射和候选补丁 JSON")
-            command.add_argument("--plan-id", help="预览返回的变更指纹")
     inventory = commands.add_parser("inventory", help="盘点选定客户端配置中的组件（只读）")
     inventory.add_argument("--client", choices=ALL_CLIENTS)
     inventory.add_argument("--profile", help="选定客户端配置目录；DSH 须为 DSH 主目录下的 profiles/<name>；省略时仅展示候选")
@@ -89,20 +81,6 @@ def parser() -> argparse.ArgumentParser:
     inventory.add_argument("--dsh-preset", help="明确观察的 DSH 预设 ID；仅静态盘点，不证明当前会话活动")
     inventory.add_argument("--skill", action="append", default=[])
     inventory.add_argument("--mcp", action="append", default=[])
-    for name in ("enroll", "disable"):
-        command = commands.add_parser(name, help="登记客户端项目入口" if name == "enroll" else "仅停用选定客户端配置与项目的接入")
-        command.add_argument("--project", help="项目目录；省略时使用当前目录")
-        command.add_argument("--client", choices=CLIENTS, required=True)
-        command.add_argument("--profile", required=True, help="明确选择的客户端配置目录")
-        command.add_argument("--apply", action="store_true", help="确认后写入")
-        command.add_argument("--plan-id", help="预览返回的变更指纹")
-        if name == "enroll":
-            add_lifecycle_options(command)
-            command.add_argument("--migrate-legacy", action="store_true", help="明确核对并迁移所选旧登记")
-    hermes = commands.add_parser("launch-hermes", help="只读项目资料并启动一个 Hermes 子进程")
-    hermes.add_argument("--project", help="项目目录；省略时使用当前目录")
-    hermes.add_argument("--profile", required=True, help="明确选择的 Hermes 配置目录")
-    hermes.add_argument("--prepare-only", action="store_true", help="兼容旧参数：只显示读取结果，不创建资料或启动")
     skills = commands.add_parser("skills", help="预览或补齐明确选定的技能")
     skills.add_argument("--target", choices=CLIENTS, required=True)
     skills.add_argument("--skill", action="append", required=True, help="只处理选定技能；可重复")
@@ -111,16 +89,6 @@ def parser() -> argparse.ArgumentParser:
     skills.add_argument("--link-mode", choices=("symlink", "junction"), default=DEFAULT_LINK_MODE)
     skills.add_argument("--plan-id", help="预览返回的变更指纹")
     add_lifecycle_options(skills)
-    for name in ("task-update", "verify"):
-        command = commands.add_parser(name, help="预览或更新指定任务" if name == "task-update" else "校验本地运行文件与钩子，另行保存证据")
-        command.add_argument("--project", help="项目目录；省略时使用当前目录")
-        command.add_argument("--apply", action="store_true", help="确认后写入选定记录")
-        command.add_argument("--plan-id", help="预览返回的变更指纹")
-        if name == "task-update":
-            command.add_argument("--record", required=True, help="包含任务身份、期望版本和本次更新的 JSON")
-        else:
-            command.add_argument("--client", choices=CLIENTS, required=True)
-            command.add_argument("--profile", required=True, help="明确选择的客户端配置目录")
     commands.add_parser("about", help="说明便携包用途")
     return cli
 
@@ -136,9 +104,10 @@ def main() -> int:
     if not args.action:
         return menu()
     if args.action == "about":
-        print("开发便携包：项目说明、任务清单、工作记忆、验证规矩和六项基础技能。")
-        print("高频入口：devsuite status、devsuite context、devsuite prepare。")
+        print("开发便携包：客户端组件盘点和六项基础技能。")
+        print("高频入口：devsuite inventory、devsuite skills。")
         print("先预览；确认写入时携带 --apply 和预览返回的 --plan-id。")
+        print("项目资料、项目接入和工作记忆已移到 project-init：" + PROJECT_SIDE)
         return 0
     if args.action == "inventory":
         forwarded = ["--client", args.client] if args.client else []
@@ -153,29 +122,6 @@ def main() -> int:
             for value in getattr(args, name):
                 forwarded += ["--" + name, value]
         return run_tool(INVENTORY_TOOL, forwarded)
-    if args.action in {"status", "context", "prepare", "enroll", "disable", "launch-hermes",
-                       "tasks", "task-update", "verify", "evidence"}:
-        forwarded = [args.action, "--project", project_path(args.project)]
-        if args.action in {"prepare", "enroll", "disable", "task-update", "verify"}:
-            if args.apply:
-                forwarded.append("--apply")
-            if args.plan_id:
-                forwarded += ["--plan-id", args.plan_id]
-        if args.action == "prepare" and args.review:
-            forwarded += ["--review", project_path(args.review)]
-        if args.action in {"enroll", "disable", "verify"}:
-            forwarded += ["--client", args.client, "--profile", project_path(args.profile)]
-        if args.action == "enroll":
-            forwarded += lifecycle_args(args)
-            if args.migrate_legacy:
-                forwarded.append("--migrate-legacy")
-        if args.action == "launch-hermes":
-            forwarded += ["--profile", project_path(args.profile)]
-        if args.action == "launch-hermes" and args.prepare_only:
-            forwarded.append("--prepare-only")
-        if args.action == "task-update":
-            forwarded += ["--record", project_path(args.record)]
-        return run_tool(PROJECT_TOOL, forwarded)
     forwarded = ["--target", args.target, "--only", "skills", "--profile", project_path(args.profile)]
     for skill in args.skill:
         forwarded += ["--skill", skill]
@@ -231,18 +177,14 @@ def pause_menu() -> None:
 def menu() -> int:
     print("\n=== 开发便携包 ===")
     print("不用记命令，按数字选择：\n")
-    print("1. 查看这个项目的进度")
-    print("2. 读取项目记忆摘要")
-    print("3. 给项目补齐基础文件")
-    print("4. 接入一个 AI 客户端")
-    print("5. 选择并补齐技能")
-    print("6. 快速检查哪些模块已经存在")
-    print("7. 停用一个客户端配置的项目接入")
+    print("1. 快速检查哪些模块已经存在")
+    print("2. 选择并补齐技能")
     print("0. 退出")
+    print("\n项目资料、项目接入和工作记忆已移到 project-init：" + PROJECT_SIDE)
     choice = input("\n请输入数字：").strip()
     if choice == "0":
         return 0
-    if choice == "6":
+    if choice == "1":
         client = choose_client(all_clients=True)
         if not client:
             print("没有识别这个选择。")
@@ -261,7 +203,7 @@ def menu() -> int:
         if project:
             forwarded += ["--project", project_path(project)]
         return run_tool(INVENTORY_TOOL, forwarded)
-    if choice == "5":
+    if choice == "2":
         client = choose_client()
         if not client:
             print("没有识别这个选择。")
@@ -288,34 +230,8 @@ def menu() -> int:
         code = preview_then_apply(SYNC_TOOL, forwarded, dry_run=True)
         pause_menu()
         return code
-    if choice not in {"1", "2", "3", "4", "7"}:
-        print("没有识别这个选择。")
-        return 1
-    project = input("项目目录（直接回车使用当前目录）：").strip() or str(Path.cwd())
-    if choice == "1":
-        code = run_tool(PROJECT_TOOL, ["status", "--project", project_path(project)])
-    elif choice == "2":
-        code = run_tool(PROJECT_TOOL, ["context", "--project", project_path(project)])
-    elif choice == "3":
-        code = preview_then_apply(PROJECT_TOOL, ["prepare", "--project", project_path(project)])
-    else:
-        client = choose_client()
-        if not client:
-            print("没有识别这个选择。")
-            return 1
-        profile = choose_profile()
-        if profile is None:
-            return 0
-        action = "enroll" if choice == "4" else "disable"
-        forwarded = [action, "--project", project_path(project), "--client", client, *profile]
-        if choice == "4":
-            runtime = choose_runtime()
-            if runtime is None:
-                return 0
-            forwarded += runtime
-        code = preview_then_apply(PROJECT_TOOL, forwarded)
-    pause_menu()
-    return code
+    print("没有识别这个选择。")
+    return 1
 
 
 if __name__ == "__main__":
