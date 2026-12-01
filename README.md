@@ -4,13 +4,22 @@
 
 客户端组件盘点与技能的源码在 [source/README.md](source/README.md)，验收范围与实施记录见 [docs/implementation-plan.md](docs/implementation-plan.md)。开发入口为 `source/开发包.cmd`。项目初始化（项目资料、项目接入、工作记忆）已于 2026-12-01 拆到 [project-init](https://github.com/JIUSHIQINGSHAN/project-init)，拆分前的历史仍在本仓库。最近一次全量测试共 114 项：113 项通过，1 项因宿主缺少文件符号链接权限跳过，无失败。现行发布包 [dev-suite-20261201-r2.zip](dist/dev-suite-20261201-r2.zip) 只含客户端部分，已异地解压验收。首轮本地验收包仅在本机保留，不随云端同步。真实客户端的信任、会话加载和 MCP 业务调用尚未验收。此前带项目功能的 `dev-suite-20261201.zip` 和更早带 Hermes 专用版技能的发布包，都已从 `dist/` 撤下。
 
-这是大哥的开发便携包公开入口。**要让 AI 使用它，直接把本仓库链接发给 AI：**
+**给 AI 的使用方式：把仓库地址和下面的提示词一起发给 AI，再补上本次目标。**
 
-> https://github.com/JIUSHIQINGSHAN/dev-suite
->
-> 请阅读这个仓库的 README，先区分当前源码与历史发布包，再按我的目标选择入口；不要凭空猜路径，不要自动执行有写入或联网影响的操作，先告诉我下一步。
+适用于能读取 GitHub、并能操作当前客户端配置目录的编程 AI。只有普通聊天、无法访问本机配置时，AI 应说明限制，不得声称已盘点或安装。
 
-要给项目准备资料、让客户端读到项目记忆，发的是另一个仓库的链接：https://github.com/JIUSHIQINGSHAN/project-init
+仓库地址：<https://github.com/JIUSHIQINGSHAN/dev-suite>
+
+```text
+请阅读 https://github.com/JIUSHIQINGSHAN/dev-suite 的 README 和本次任务相关说明，使用当前仓库源码提供的入口处理我明确提出的客户端组件任务；不要把历史发布包当作当前源码。
+
+本次目标：在这里写清楚要完成的事。
+客户端及配置目录：如果我没有明确说明，请先只读盘点候选并让我确认，不要猜正在使用哪套配置。
+
+先做只读检查并说明工具覆盖范围。不要默认全量安装，不要按同名覆盖来源不明或已修改的组件。涉及安装、修改或联网时，先生成预览并列清准确路径、变更和影响，等我明确确认后再执行；不要上传项目资料、提交或推送。完成后验证文件与配置结果，并区分“配置已写入”和“客户端实际加载/功能可用”，没有实测就明确说明。
+```
+
+要准备项目资料、让客户端读取项目记忆，则使用另一个仓库 [project-init](https://github.com/JIUSHIQINGSHAN/project-init) 及其 README 中的对应提示词。
 
 ## 下载与使用
 
