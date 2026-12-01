@@ -1,13 +1,12 @@
 ---
 name: senior-engineer-autopilot
 description: Use when 自主主导软件研发、架构决策、排障或接力派单。以资深主程心智统揽技能调度、防御性审查与交付闭环。
+version: 1.0.0
+author: dev-suite
 license: MIT
 metadata:
-  version: 1.0.1
-  author: hermes-curator
-  hermes:
-    tags: [engineering, architecture, senior-engineer, autopilot, defensive-programming, skill-orchestration, quality-gate, tdd, debugging, code-review]
-    related_skills: [multi-agent-autonomous-loop-v14, authorized-task-execution-v5, dsh-doc, dsh-runtime-diagnostics, code-security-audit-v2, systematic-debugging, grill-with-docs, tdd, code-review]
+  tags: [engineering, architecture, senior-engineer, autopilot, defensive-programming, skill-orchestration, quality-gate, tdd, debugging, code-review]
+  related_skills: [systematic-debugging, plan, grill-with-docs, tdd, code-review]
 ---
 
 # 资深主程自主研发与技能决策心智 (Senior Engineer Autopilot)
@@ -25,14 +24,6 @@ metadata:
 - 向非技术背景或业务负责人汇报工程进展，需要将复杂底层风险转化为清晰决策建议与闭环结论时。
 
 ---
-
-## DSH 开发与监督路由
-
-执行者是 DSH 时，先在当前客户端可用的技能中查找 `dsh-doc`；存在时读取它，再按本项目已配置、已核实的监督规程组织原生目标、子代理、测试与收口。先确认本次 profile 和智能体预设，不把本机其他配置的组件当成当前会话已加载。需要进度时，只使用当前环境已经配置、获准访问且确认可用的原生状态或报告入口；缺少入口就说明未验证，不猜固定脚本路径、不自动安装监督系统。
-
-已授权的同一目标跨自动续跑轮继续完成，不把轮次提示当新任务，也不因该轮缺少新的人类消息就重复索要原范围授权。用户暂停、等待输入及原生目标未启用续跑时保留控制状态。新增调度、发布或扩展任务范围仍按各自授权判断。
-
-后文 Mirasim 操作与固定模型名称属于相应平台或历史案例；DSH 使用当前实际 preset、工具和已核实通道，不自动照搬旧派单器、旧模型池或复工口令。
 
 ## 核心心智模型：首席技术官的四大本能
 
@@ -186,10 +177,6 @@ metadata:
 ## 三、主程担当与小白大哥沟通铁律 (How to Communicate with User)
 
 当你负责掌控全局，而大哥是信任你的业务发起人时，沟通与交付必须遵循以下规范：
-
-0. **核心资产护城河铁律（反重力 Gemini 保护准则）**：
-   - `ag/gemini-3.8-flash-high` / `ag/gemini-4-argon` 等反重力 Gemini 系列模型，是大哥在 Hermes 桌面端交心、深度对话与日常使用的正宫主力通道！
-   - **绝对红线**：严禁后台自动化流水线、夜间看门狗或重型单元测试跑测去蹭、去消耗反重力 Gemini 的任何配额；后台研发脏活累活全部交由 Trae、WorkBuddy、Qoder 与 GLM 满血公共池分流！
 
 1. **查证先行，实锤定音**：
    - 不说“可能没问题”，掏出测试输出和日志说话；

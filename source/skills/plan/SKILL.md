@@ -1,14 +1,13 @@
 ---
 name: plan
-description: "Plan mode: write an actionable markdown plan to .hermes/plans/, no execution. Bite-sized tasks, exact paths, complete code."
+description: "Plan mode: write an actionable markdown plan to .scratch/plans/, no execution. Bite-sized tasks, exact paths, complete code."
 version: 2.0.0
-author: Hermes Agent (writing-craft adapted from obra/superpowers)
+author: dev-suite (adapted from obra/superpowers)
 license: MIT
 platforms: [linux, macos, windows]
 metadata:
-  hermes:
-    tags: [planning, plan-mode, implementation, workflow, design, documentation]
-    related_skills: [subagent-driven-development, test-driven-development, requesting-code-review]
+  tags: [planning, plan-mode, implementation, workflow, design, documentation]
+  related_skills: [tdd, code-review]
 ---
 
 # Plan Mode
@@ -23,7 +22,7 @@ For this turn, you are planning only.
 - Do not edit project files except the plan markdown file.
 - Do not run mutating terminal commands, commit, push, or perform external actions.
 - You may inspect the repo or other context with read-only commands/tools when needed.
-- Your deliverable is a markdown plan saved inside the active workspace under `.hermes/plans/`.
+- Your deliverable is a markdown plan saved inside the active workspace under `.scratch/plans/`.
 
 ## Output requirements
 
@@ -42,13 +41,13 @@ If the task is code-related, include exact file paths, likely test targets, and 
 
 ## Save location
 
-Save the plan with `write_file` under:
-- `.hermes/plans/YYYY-MM-DD_HHMMSS-<slug>.md`
+Save the plan under:
+- `.scratch/plans/YYYY-MM-DD_HHMMSS-<slug>.md`
 
-Treat that as relative to the active working directory / backend workspace. Hermes file tools are backend-aware, so using this relative path keeps the plan with the workspace on local, docker, ssh, modal, and daytona backends.
+Treat that as relative to the active repository/worktree root. Keeping plans inside `.scratch/` avoids polluting tracked files while staying tied to the current checkout.
 
-If the runtime provides a specific target path, use that exact path.
-If not, create a sensible timestamped filename yourself under `.hermes/plans/`.
+If the runtime or project spec specifies a feature directory (such as `.scratch/<feature>/spec.md`), use that exact path.
+If not, create a sensible timestamped filename yourself under `.scratch/plans/`.
 
 ## Interaction style
 
@@ -76,7 +75,7 @@ Assume the implementer is a skilled developer but knows almost nothing about the
 **Always use before:**
 - Implementing multi-step features
 - Breaking down complex requirements
-- Delegating to subagents via subagent-driven-development
+- Splitting complex work into independent task slices or subagent sessions
 
 **Don't skip when:**
 - Feature seems simple (assumptions cause bugs)
@@ -121,7 +120,7 @@ Every plan MUST start with:
 ```markdown
 # [Feature Name] Implementation Plan
 
-> **For Hermes:** Use subagent-driven-development skill to implement this plan task-by-task.
+> **Execution note:** Implement this plan task-by-task, verifying tests and requirements after each slice.
 
 **Goal:** [One sentence describing what this builds]
 
@@ -191,21 +190,12 @@ Read and understand:
 
 ### Step 2: Explore the Codebase
 
-Use Hermes tools to understand the project:
+Use the client's code search, file read, and shell inspection tools to understand the project:
 
-```python
-# Understand project structure
-search_files("*.py", target="files", path="src/")
-
-# Look at similar features
-search_files("similar_pattern", path="src/", file_glob="*.py")
-
-# Check existing tests
-search_files("*.py", target="files", path="tests/")
-
-# Read key files
-read_file("src/app.py")
-```
+- Search source files (`*.py`, etc.) in `src/` or main package dirs
+- Trace similar patterns across modules
+- Inspect existing tests in `tests/`
+- Read key entrypoints with line ranges
 
 ### Step 3: Design Approach
 
@@ -315,13 +305,12 @@ git commit -m "type: description"
 
 After saving the plan, offer the execution approach:
 
-**"Plan complete and saved. Ready to execute using subagent-driven-development — I'll dispatch a fresh subagent per task with two-stage review (spec compliance then code quality). Shall I proceed?"**
+**"Plan complete and saved. Ready to execute task-by-task — each slice can run sequentially or in an isolated subagent/worktree with verification before moving on. Shall I proceed?"**
 
-When executing, use the `subagent-driven-development` skill:
-- Fresh `delegate_task` per task with full context
-- Spec compliance review after each task
-- Code quality review after spec passes
-- Proceed only when both reviews approve
+When executing, keep each task focused:
+- Run each independent task with full context (paths, test commands, verification criteria)
+- Verify tests and spec compliance after each task
+- Review quality before finishing
 
 ## Remember
 
